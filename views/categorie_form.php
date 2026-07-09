@@ -1,36 +1,3 @@
-<?php
-require 'config.php';
-
-$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-$categorie = ['libelle' => ''];
-
-if ($id > 0) {
-    $stmt = $pdo->prepare("SELECT * FROM Categorie WHERE id = ?");
-    $stmt->execute([$id]);
-    $categorie = $stmt->fetch();
-    if (!$categorie) {
-        die("Catégorie introuvable.");
-    }
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $libelle = trim($_POST['libelle']);
-
-    if ($libelle !== '') {
-        if ($id > 0) {
-            $stmt = $pdo->prepare("UPDATE Categorie SET libelle = ? WHERE id = ?");
-            $stmt->execute([$libelle, $id]);
-        } else {
-            $stmt = $pdo->prepare("INSERT INTO Categorie (libelle) VALUES (?)");
-            $stmt->execute([$libelle]);
-        }
-        header("Location: index.php");
-        exit;
-    } else {
-        $erreur = "Le libellé est obligatoire.";
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -51,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="error"><?= htmlspecialchars($erreur) ?></p>
     <?php endif; ?>
 
-    <form method="post">
+    <form method="post" action="index.php?action=<?= $id > 0 ? 'editCategory&id=' . $id : 'addCategory' ?>">
         <p>
             <label>Libellé</label>
             <input type="text" name="libelle" value="<?= htmlspecialchars($categorie['libelle']) ?>" maxlength="20" required>
